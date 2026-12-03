@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "AR SCOREBOARD",
+    "slug": "ar-billiards-tablet",
+    "version": "1.0.0",
+    "orientation": "landscape",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0a0a"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/icon.png",
+        "backgroundColor": "#0a0a0a"
+      },
+      "package": "com.arbilliards.tablet",
+      "softwareKeyboardLayoutMode": "resize"
+    },
+    "platforms": [
+      "android",
+      "web"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "6339bcca-3732-4008-b2d8-425f0150ce6c"
+      }
+    },
+    "plugins": [
+      "expo-audio",
+      "expo-font"
+    ]
+  }
+}

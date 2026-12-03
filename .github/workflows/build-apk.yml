@@ -1,0 +1,41 @@
+name: Build APK
+
+# Avvio manuale: GitHub -> Actions -> "Build APK" -> Run workflow
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Installa dipendenze
+        run: npm ci
+
+      # Rigenera la cartella android dai file del progetto (app.json, plugin, pacchetti)
+      - name: Prebuild Android
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Compila APK release
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ar-scoreboard-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 14
