@@ -764,8 +764,8 @@ const tabletStyles = StyleSheet.create({
 
   // Nome giocatore + bottone SELEZIONA
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 28 },
-  nameLabel: { flex: 1, color: 'white', fontSize: 20, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
-  nameLabelY: { color: '#f5a623' },
+  nameLabel: { flex: 1, color: 'white', fontSize: 22, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
+  nameLabelY: { color: '#D9A404' },
   selectBtn: { backgroundColor: '#d4d4d4', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
   selectBtnTxt: { color: '#000', fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
 

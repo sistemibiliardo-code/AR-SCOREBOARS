@@ -891,7 +891,7 @@ const tabletStyles = StyleSheet.create({
 
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 28 },
   nameLabel: { color: 'white', fontSize: 20, fontWeight: '900', letterSpacing: 1, textAlign: 'center', height: 28 },
-  nameLabelY: { color: '#f5a623' },
+  nameLabelY: { color: '#D9A404' },
   selectBtn: { backgroundColor: '#d4d4d4', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
   selectBtnTxt: { color: '#000', fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
 
@@ -980,7 +980,7 @@ const tabletStyles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     elevation: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4,
   },
-  invertBtnTxt: { color: 'white', fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
+  invertBtnTxt: { color: 'white', fontSize: 12, fontWeight: '900', letterSpacing: 0.5 },
 
   keypadFlex: { width: '100%', flex: 1, gap: 6 },
   keyRowFlex: { flex: 1, flexDirection: 'row', gap: 6 },

@@ -876,7 +876,7 @@ const tabletStyles = StyleSheet.create({
   gameTypeRow: { flexDirection: 'row', gap: 8, width: '100%', marginTop: 4 },
   gameTypeBtn: { flex: 1, paddingVertical: 8, borderRadius: 10, backgroundColor: '#1f2937', borderWidth: 1, borderColor: '#2D736C', alignItems: 'center' },
   gameTypeBtnActive: { backgroundColor: '#2D736C', borderColor: '#2D736C' },
-  gameTypeTxt: { color: '#cccccc', fontSize: 11, fontWeight: '900' },
+  gameTypeTxt: { color: '#cccccc', fontSize: 15, fontWeight: '900' },
   gameTypeTxtActive: { color: 'white' },
   gameActionsRow: { flexDirection: 'row', gap: 8, width: '100%', marginTop: 4 },
   saveGameBtn: { flex: 1, paddingVertical: 14, borderRadius: 12, backgroundColor: '#1f2937', borderWidth: 2, borderColor: '#e5e7eb', alignItems: 'center' },
