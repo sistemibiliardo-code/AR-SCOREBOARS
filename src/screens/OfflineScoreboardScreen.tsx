@@ -880,8 +880,8 @@ const tabletStyles = StyleSheet.create({
 
   scoreBox: { height: '55%', borderRadius: 16, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', paddingHorizontal: 8, borderWidth: 3, width: '99%', alignSelf: 'center' },
   scoreBoxBlack: { backgroundColor: '#1c2623' },
-  scoreW: { color: 'white', fontSize: 460, fontFamily: 'BebasNeue', lineHeight: 460, includeFontPadding: false, letterSpacing: 2, marginBottom: 10, top: -30, position: 'relative' },
-  scoreY: { color: '#D9A404', fontSize: 460, fontFamily: 'BebasNeue', lineHeight: 460, includeFontPadding: false, letterSpacing: 2, top: -30, position: 'relative' },
+  scoreW: { color: 'white', fontSize: 460, fontFamily: 'BebasNeue', lineHeight: 460, includeFontPadding: false, letterSpacing: 2, marginBottom: 10, top: 33, position: 'relative' },
+  scoreY: { color: '#D9A404', fontSize: 460, fontFamily: 'BebasNeue', lineHeight: 460, includeFontPadding: false, letterSpacing: 2, top: 33, position: 'relative' },
   scoreEmpty: { color: '#333', fontSize: 60, fontWeight: '900' },
   scoreBorderW: { borderColor: 'white' },
   scoreBorderY: { borderColor: '#D9A404' },
