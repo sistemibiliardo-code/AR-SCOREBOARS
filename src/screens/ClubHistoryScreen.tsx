@@ -11,7 +11,7 @@ interface Props { onBack: () => void; }
 
 export default function ClubHistoryScreen({ onBack }: Props) {
   const { width } = useWindowDimensions();
-  const matchNumCols = 2;
+  const matchNumCols = 1;
   const k = Math.max(0.7, Math.min(1.5, width / 1150));   // scala dei mockup (disegnati a ~1150 dp)
   const styles = useMemo(() => makeStyles(k), [k]);
 
@@ -231,7 +231,7 @@ export default function ClubHistoryScreen({ onBack }: Props) {
               numColumns={matchNumCols}
               style={styles.listFlex}
               contentContainerStyle={styles.listPad}
-              columnWrapperStyle={{ gap: 12 }}
+              {...(matchNumCols > 1 ? { columnWrapperStyle: { gap: 12 } } : { ItemSeparatorComponent: () => <View style={{ height: 12 }} /> })}
               showsVerticalScrollIndicator={false}
               onScroll={e => { matchScrollOffset.current = e.nativeEvent.contentOffset.y; }}
               scrollEventThrottle={16}
