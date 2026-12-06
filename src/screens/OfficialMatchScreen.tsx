@@ -449,7 +449,7 @@ export default function OfficialMatchScreen({ club, opponent, onDone, onBack }: 
                 </Btn>
               </View>
               {big1 !== null
-                ? <Text style={[s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit>{big1}</Text>
+                ? <Text style={[s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big1}</Text>
                 : <Text style={s.scoreEmpty}>—</Text>}
               <View style={s.ultimoTiroInner}>
                 <Text style={s.ultimoTiroLabel}>ULTIMO TIRO</Text>
@@ -546,7 +546,7 @@ export default function OfficialMatchScreen({ club, opponent, onDone, onBack }: 
                 </Btn>
               </View>
               {big2 !== null
-                ? <Text style={[s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit>{big2}</Text>
+                ? <Text style={[s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big2}</Text>
                 : <Text style={s.scoreEmpty}>—</Text>}
               <View style={s.ultimoTiroInner}>
                 <Text style={[s.ultimoTiroLabel, s.ultimoTiroLabelY]}>ULTIMO TIRO</Text>
@@ -579,7 +579,7 @@ export default function OfficialMatchScreen({ club, opponent, onDone, onBack }: 
       <View style={[s.colSide, { paddingTop: topSafe, paddingBottom: bottomSafe }]}>
         <Text style={s.playerName} numberOfLines={1}>{player1Name}</Text>
         <Animated.View style={[s.scoreBox, s.scoreBoxBlack, s.scoreBorderW, { transform: [{ scale: pulse1 }] }]}>
-          {big1 !== null ? <Text style={[s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit>{big1}</Text> : <Text style={s.scoreEmpty}>—</Text>}
+          {big1 !== null ? <Text style={[s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big1}</Text> : <Text style={s.scoreEmpty}>—</Text>}
         </Animated.View>
         <View style={s.under}>
           <View style={s.lastCol}>
@@ -635,7 +635,7 @@ export default function OfficialMatchScreen({ club, opponent, onDone, onBack }: 
       <View style={[s.colSide, { paddingTop: topSafe, paddingBottom: bottomSafe }]}>
         <Text style={[s.playerName, s.playerNameY]} numberOfLines={1}>{player2Name}</Text>
         <Animated.View style={[s.scoreBox, s.scoreBoxBlack, s.scoreBorderY, { transform: [{ scale: pulse2 }] }]}>
-          {big2 !== null ? <Text style={[s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit>{big2}</Text> : <Text style={s.scoreEmpty}>—</Text>}
+          {big2 !== null ? <Text style={[s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big2}</Text> : <Text style={s.scoreEmpty}>—</Text>}
         </Animated.View>
         <View style={s.under}>
           <Btn style={s.circleY} onPress={() => addTo(2)}>

@@ -535,7 +535,7 @@ export default function LiveMatchScreen({ onBack }: Props) {
                 </Btn>
               </View>
               {big1 !== null
-                ? <Text style={[leftIsWhite ? s.scoreW : s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit>{big1}</Text>
+                ? <Text style={[leftIsWhite ? s.scoreW : s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big1}</Text>
                 : <Text style={s.scoreEmpty}>—</Text>}
               <View style={s.ultimoTiroInner}>
                 <Text style={[s.ultimoTiroLabel, !leftIsWhite && s.ultimoTiroLabelY]}>ULTIMO TIRO</Text>
@@ -653,7 +653,7 @@ export default function LiveMatchScreen({ onBack }: Props) {
                 </Btn>
               </View>
               {big2 !== null
-                ? <Text style={[leftIsWhite ? s.scoreY : s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit>{big2}</Text>
+                ? <Text style={[leftIsWhite ? s.scoreY : s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big2}</Text>
                 : <Text style={s.scoreEmpty}>—</Text>}
               <View style={s.ultimoTiroInner}>
                 <Text style={[s.ultimoTiroLabel, leftIsWhite && s.ultimoTiroLabelY]}>ULTIMO TIRO</Text>
@@ -691,7 +691,7 @@ export default function LiveMatchScreen({ onBack }: Props) {
           <Text style={s.selectBtnTxt}>SELEZIONA</Text>
         </Btn>
         <Animated.View style={[s.scoreBox, s.scoreBoxBlack, s.scoreBorderW, { transform: [{ scale: pulse1 }] }]}>
-          {big1 !== null ? <Text style={[s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit>{big1}</Text> : <Text style={s.scoreEmpty}>—</Text>}
+          {big1 !== null ? <Text style={[s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big1}</Text> : <Text style={s.scoreEmpty}>—</Text>}
         </Animated.View>
         <View style={s.under}>
           <View style={s.lastCol}>
@@ -767,7 +767,7 @@ export default function LiveMatchScreen({ onBack }: Props) {
           <Text style={s.selectBtnTxt}>SELEZIONA</Text>
         </Btn>
         <Animated.View style={[s.scoreBox, s.scoreBoxBlack, s.scoreBorderY, { transform: [{ scale: pulse2 }] }]}>
-          {big2 !== null ? <Text style={[s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit>{big2}</Text> : <Text style={s.scoreEmpty}>—</Text>}
+          {big2 !== null ? <Text style={[s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big2}</Text> : <Text style={s.scoreEmpty}>—</Text>}
         </Animated.View>
         <View style={s.under}>
           <Btn style={s.circleY} onPress={() => addTo(2)}>

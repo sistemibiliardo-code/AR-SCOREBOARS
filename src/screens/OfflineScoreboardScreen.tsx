@@ -365,7 +365,7 @@ export default function OfflineScoreboardScreen({ onExit }: Props) {
                 </Btn>
               </View>
               {big1 !== null
-                ? <Text style={[s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit>{big1}</Text>
+                ? <Text style={[s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big1}</Text>
                 : <Text style={s.scoreEmpty}>—</Text>}
               <View style={s.ultimoTiroInner}>
                 <Text style={s.ultimoTiroLabel}>ULTIMO TIRO</Text>
@@ -474,7 +474,7 @@ export default function OfflineScoreboardScreen({ onExit }: Props) {
                 </Btn>
               </View>
               {big2 !== null
-                ? <Text style={[s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit>{big2}</Text>
+                ? <Text style={[s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big2}</Text>
                 : <Text style={s.scoreEmpty}>—</Text>}
               <View style={s.ultimoTiroInner}>
                 <Text style={[s.ultimoTiroLabel, s.ultimoTiroLabelY]}>ULTIMO TIRO</Text>
@@ -506,7 +506,7 @@ export default function OfflineScoreboardScreen({ onExit }: Props) {
       {/* ======= COLONNA SINISTRA (TELEFONO) ======= */}
       <View style={[s.colSide, { paddingTop: topSafe, paddingBottom: bottomSafe }]}>
         <Animated.View style={[s.scoreBox, s.scoreBoxBlack, s.scoreBorderW, { transform: [{ scale: pulse1 }] }]}>
-          {big1 !== null ? <Text style={[s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit>{big1}</Text> : <Text style={s.scoreEmpty}>—</Text>}
+          {big1 !== null ? <Text style={[s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big1}</Text> : <Text style={s.scoreEmpty}>—</Text>}
         </Animated.View>
         <View style={s.under}>
           <View style={s.lastCol}>
@@ -561,7 +561,7 @@ export default function OfflineScoreboardScreen({ onExit }: Props) {
       {/* ======= COLONNA DESTRA (TELEFONO) ======= */}
       <View style={[s.colSide, { paddingTop: topSafe, paddingBottom: bottomSafe }]}>
         <Animated.View style={[s.scoreBox, s.scoreBoxBlack, s.scoreBorderY, { transform: [{ scale: pulse2 }] }]}>
-          {big2 !== null ? <Text style={[s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit>{big2}</Text> : <Text style={s.scoreEmpty}>—</Text>}
+          {big2 !== null ? <Text style={[s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big2}</Text> : <Text style={s.scoreEmpty}>—</Text>}
         </Animated.View>
         <View style={s.under}>
           <Btn style={s.circleY} onPress={() => addTo(2)}>
@@ -880,8 +880,8 @@ const tabletStyles = StyleSheet.create({
 
   scoreBox: { height: '55%', borderRadius: 16, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', paddingHorizontal: 8, borderWidth: 3, width: '99%', alignSelf: 'center' },
   scoreBoxBlack: { backgroundColor: '#1c2623' },
-  scoreW: { color: 'white', fontSize: 460, fontFamily: 'BebasNeue', lineHeight: 696, includeFontPadding: false, letterSpacing: 2, marginBottom: 10, top: -30, position: 'relative' },
-  scoreY: { color: '#D9A404', fontSize: 460, fontFamily: 'BebasNeue', lineHeight: 693, includeFontPadding: false, letterSpacing: 2, top: -30, position: 'relative' },
+  scoreW: { color: 'white', fontSize: 460, fontFamily: 'BebasNeue', lineHeight: 460, includeFontPadding: false, letterSpacing: 2, marginBottom: 10, top: -30, position: 'relative' },
+  scoreY: { color: '#D9A404', fontSize: 460, fontFamily: 'BebasNeue', lineHeight: 460, includeFontPadding: false, letterSpacing: 2, top: -30, position: 'relative' },
   scoreEmpty: { color: '#333', fontSize: 60, fontWeight: '900' },
   scoreBorderW: { borderColor: 'white' },
   scoreBorderY: { borderColor: '#D9A404' },
