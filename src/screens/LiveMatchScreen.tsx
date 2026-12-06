@@ -684,12 +684,14 @@ export default function LiveMatchScreen({ onBack }: Props) {
       <>
       {/* ======= COLONNA SINISTRA (TELEFONO) ======= */}
       <View style={[s.colSide, { paddingTop: topSafe, paddingBottom: bottomSafe }]}>
-        <Btn onPress={() => startEditName(1)}>
-          <Text style={s.playerName} numberOfLines={1}>{player1Name} ✎</Text>
-        </Btn>
-        <Btn style={s.selectBtnPhone} onPress={() => openPicker(1)}>
-          <Text style={s.selectBtnTxt}>SELEZIONA</Text>
-        </Btn>
+        <View style={s.nameRowPhone}>
+          <Btn style={{ flexShrink: 1 }} onPress={() => startEditName(1)}>
+            <Text style={s.playerName} numberOfLines={1}>{player1Name} ✎</Text>
+          </Btn>
+          <Btn style={s.selectBtnPhone} onPress={() => openPicker(1)}>
+            <Text style={s.selectBtnTxt}>SELEZIONA</Text>
+          </Btn>
+        </View>
         <Animated.View style={[s.scoreBox, s.scoreBoxBlack, s.scoreBorderW, { transform: [{ scale: pulse1 }] }]}>
           {big1 !== null ? <Text style={[s.scoreW, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big1}</Text> : <Text style={s.scoreEmpty}>—</Text>}
         </Animated.View>
@@ -760,12 +762,14 @@ export default function LiveMatchScreen({ onBack }: Props) {
 
       {/* ======= COLONNA DESTRA (TELEFONO) ======= */}
       <View style={[s.colSide, { paddingTop: topSafe, paddingBottom: bottomSafe }]}>
-        <Btn onPress={() => startEditName(2)}>
-          <Text style={[s.playerName, s.playerNameY]} numberOfLines={1}>{player2Name} ✎</Text>
-        </Btn>
-        <Btn style={s.selectBtnPhone} onPress={() => openPicker(2)}>
-          <Text style={s.selectBtnTxt}>SELEZIONA</Text>
-        </Btn>
+        <View style={s.nameRowPhone}>
+          <Btn style={{ flexShrink: 1 }} onPress={() => startEditName(2)}>
+            <Text style={[s.playerName, s.playerNameY]} numberOfLines={1}>{player2Name} ✎</Text>
+          </Btn>
+          <Btn style={s.selectBtnPhone} onPress={() => openPicker(2)}>
+            <Text style={s.selectBtnTxt}>SELEZIONA</Text>
+          </Btn>
+        </View>
         <Animated.View style={[s.scoreBox, s.scoreBoxBlack, s.scoreBorderY, { transform: [{ scale: pulse2 }] }]}>
           {big2 !== null ? <Text style={[s.scoreY, mode === 'match' && matchNum.blue]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>{big2}</Text> : <Text style={s.scoreEmpty}>—</Text>}
         </Animated.View>
@@ -1422,8 +1426,9 @@ const phoneStyles = StyleSheet.create({
   colCenter: { width: 240, gap: 6, alignItems: 'center' },
 
   playerName: { color: 'white', fontSize: 11, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
-  playerNameY: { color: '#f5a623' },
-  selectBtnPhone: { backgroundColor: '#d4d4d4', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, alignSelf: 'center', marginTop: 2 },
+  playerNameY: { color: '#d9a404' },
+  nameRowPhone: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  selectBtnPhone: { backgroundColor: '#d4d4d4', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, flexShrink: 0 },
   selectBtnTxt: { color: '#000', fontSize: 9, fontWeight: '900', letterSpacing: 0.3 },
 
   tableInfo: { alignItems: 'center' },
@@ -1432,8 +1437,8 @@ const phoneStyles = StyleSheet.create({
 
   scoreBox: { height: '40%', borderRadius: 18, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', paddingHorizontal: 8, borderColor: '#ffffff' },
   scoreBoxBlack: { backgroundColor: '#1c2623', borderWidth: 2 },
-  scoreW: { color: 'white', fontSize: 157, fontFamily: 'BebasNeue', lineHeight: 157, includeFontPadding: false },
-  scoreY: { color: '#d9a404', fontSize: 130, fontFamily: 'BebasNeue', lineHeight: 130, includeFontPadding: false },
+  scoreW: { color: 'white', fontSize: 130, fontFamily: 'BebasNeue', lineHeight: 130, includeFontPadding: false, fontWeight: '100' },
+  scoreY: { color: '#d9a404', fontSize: 130, fontFamily: 'BebasNeue', lineHeight: 130, includeFontPadding: false, fontWeight: '100' },
   scoreEmpty: { color: '#333', fontSize: 70, fontWeight: '900' },
   scoreBorderW: { borderColor: 'white' },
   scoreBorderY: { borderColor: '#f5a623' },
@@ -1479,12 +1484,12 @@ const phoneStyles = StyleSheet.create({
   rmtRowCenter: { flexDirection: 'row', gap: 5, justifyContent: 'center', alignItems: 'center' },
   rmtWrap: { flex: 1, justifyContent: 'flex-end', gap: 6 },
   rmtRow: { flexDirection: 'row', gap: 5, justifyContent: 'flex-end', alignItems: 'center' },
-  btnR: { width: 64, height: 64, borderRadius: 12, backgroundColor: '#950E0E', alignItems: 'center', justifyContent: 'center' },
-  btnM: { width: 64, height: 64, borderRadius: 12, backgroundColor: '#3ba7e8', alignItems: 'center', justifyContent: 'center' },
-  btnT: { width: 64, height: 64, borderRadius: 12, backgroundColor: '#2D736C', alignItems: 'center', justifyContent: 'center' },
+  btnR: { width: 64, height: 45, borderRadius: 12, backgroundColor: '#950E0E', alignItems: 'center', justifyContent: 'center' },
+  btnM: { width: 64, height: 45, borderRadius: 12, backgroundColor: '#3ba7e8', alignItems: 'center', justifyContent: 'center' },
+  btnT: { width: 64, height: 45, borderRadius: 12, backgroundColor: '#2D736C', alignItems: 'center', justifyContent: 'center' },
   btnActive: { borderWidth: 3, borderColor: 'white' },
   rmtTxt: { color: 'white', fontSize: 26, fontWeight: '900' },
-  btnExit: { width: 48, height: 48, borderRadius: 10, backgroundColor: '#4a7ba8', alignItems: 'center', justifyContent: 'center' },
+  btnExit: { width: 48, height: 40, borderRadius: 10, backgroundColor: '#4a7ba8', alignItems: 'center', justifyContent: 'center' },
   btnExitIconImg: { width: 16, height: 16 },
   btnExitTxt: { color: 'white', fontSize: 22, fontWeight: '900' },
 
