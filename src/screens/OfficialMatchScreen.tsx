@@ -1245,7 +1245,7 @@ const phoneStyles = StyleSheet.create({
 
   scoreBox: { height: '46%', borderRadius: 18, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', paddingHorizontal: 8, borderColor: '#ffffff' },
   scoreBoxBlack: { backgroundColor: '#1c2623', borderWidth: 2 },
-  scoreW: { color: 'white', fontSize: 157, fontFamily: 'BebasNeue', lineHeight: 157, includeFontPadding: false },
+  scoreW: { color: 'white', fontSize: 130, fontFamily: 'BebasNeue', lineHeight: 130, includeFontPadding: false },
   scoreY: { color: '#d9a404', fontSize: 130, fontFamily: 'BebasNeue', lineHeight: 130, includeFontPadding: false },
   scoreEmpty: { color: '#333', fontSize: 70, fontWeight: '900' },
 
@@ -1284,16 +1284,16 @@ const phoneStyles = StyleSheet.create({
   rmtRowCenter: { flexDirection: 'row', gap: 6, justifyContent: 'center', alignItems: 'center' },
   rmtWrap: { flex: 1, justifyContent: 'flex-end', gap: 8 },
   rmtRow: { flexDirection: 'row', gap: 6, justifyContent: 'flex-end', alignItems: 'center', transform: [{ translateX: 10 }] },
-  btnR: { width: 64, height: 64, borderRadius: 12, backgroundColor: '#950E0E', alignItems: 'center', justifyContent: 'center' },
-  btnM: { width: 64, height: 64, borderRadius: 12, backgroundColor: '#3ba7e8', alignItems: 'center', justifyContent: 'center' },
-  btnT: { width: 64, height: 64, borderRadius: 12, backgroundColor: '#2D736C', alignItems: 'center', justifyContent: 'center' },
+  btnR: { width: 64, height: 45, borderRadius: 12, backgroundColor: '#950E0E', alignItems: 'center', justifyContent: 'center' },
+  btnM: { width: 64, height: 45, borderRadius: 12, backgroundColor: '#3ba7e8', alignItems: 'center', justifyContent: 'center' },
+  btnT: { width: 64, height: 45, borderRadius: 12, backgroundColor: '#2D736C', alignItems: 'center', justifyContent: 'center' },
   btnActive: { borderWidth: 3, borderColor: 'white' },
   rmtTxt: { color: 'white', fontSize: 26, fontWeight: '900' },
-  btnExit: { width: 48, height: 48, borderRadius: 10, backgroundColor: '#4a7ba8', alignItems: 'center', justifyContent: 'center' },
+  btnExit: { width: 48, height: 40, borderRadius: 10, backgroundColor: '#4a7ba8', alignItems: 'center', justifyContent: 'center' },
   btnExitIconImg: { width: 18, height: 18 },
   btnExitTxt: { color: 'white', fontSize: 22, fontWeight: '900' },
 
-  finishBtn: { backgroundColor: '#dc2626', borderRadius: 10, paddingVertical: 11, alignItems: 'center' },
+  finishBtn: { backgroundColor: '#950E0E', borderRadius: 10, paddingVertical: 11, alignItems: 'center' },
   finishBtnTxt: { color: 'white', fontSize: 10, fontWeight: '900' },
 
   resetModalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', alignItems: 'center', justifyContent: 'center' },
