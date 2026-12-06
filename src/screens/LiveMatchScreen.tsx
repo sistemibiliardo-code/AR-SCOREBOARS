@@ -763,11 +763,11 @@ export default function LiveMatchScreen({ onBack }: Props) {
       {/* ======= COLONNA DESTRA (TELEFONO) ======= */}
       <View style={[s.colSide, { paddingTop: topSafe, paddingBottom: bottomSafe }]}>
         <View style={s.nameRowPhone}>
-          <Btn style={{ flexShrink: 1 }} onPress={() => startEditName(2)}>
-            <Text style={[s.playerName, s.playerNameY]} numberOfLines={1}>{player2Name} ✎</Text>
-          </Btn>
           <Btn style={s.selectBtnPhone} onPress={() => openPicker(2)}>
             <Text style={s.selectBtnTxt}>SELEZIONA</Text>
+          </Btn>
+          <Btn style={{ flexShrink: 1 }} onPress={() => startEditName(2)}>
+            <Text style={[s.playerName, s.playerNameY]} numberOfLines={1}>{player2Name} ✎</Text>
           </Btn>
         </View>
         <Animated.View style={[s.scoreBox, s.scoreBoxBlack, s.scoreBorderY, { transform: [{ scale: pulse2 }] }]}>
@@ -1428,7 +1428,7 @@ const phoneStyles = StyleSheet.create({
   playerName: { color: 'white', fontSize: 11, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
   playerNameY: { color: '#d9a404' },
   nameRowPhone: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  selectBtnPhone: { backgroundColor: '#d4d4d4', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, flexShrink: 0 },
+  selectBtnPhone: { backgroundColor: '#d4d4d4', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3, flexShrink: 0, flexGrow: 0, alignSelf: 'center' },
   selectBtnTxt: { color: '#000', fontSize: 9, fontWeight: '900', letterSpacing: 0.3 },
 
   tableInfo: { alignItems: 'center' },
