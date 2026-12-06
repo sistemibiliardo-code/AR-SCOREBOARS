@@ -7,16 +7,16 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "splash": {
-      "image": "./assets/icon.png",
+      "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0a0a0a"
+      "backgroundColor": "#D9A404"
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
+        "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/icon.png",
-        "backgroundColor": "#0a0a0a"
+        "monochromeImage": "./assets/android-icon-monochrome.png",
+        "backgroundColor": "#D9A404"
       },
       "package": "com.arbilliards.tablet",
       "softwareKeyboardLayoutMode": "resize"
