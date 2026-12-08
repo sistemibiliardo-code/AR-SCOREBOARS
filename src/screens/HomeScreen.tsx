@@ -103,7 +103,7 @@ const MENU = {
 
 export default function HomeScreen({ onOffline, onOnline, onOfficialMatch, onHistory, onGoToLogin, onOpenSettings, onRegister, onTournament }: Props) {
   const { width, height } = useWindowDimensions();
-  const logoHeight = height < 500 ? 36 : Math.min(height * 0.14, 88);
+  const logoHeight = height < 500 ? 56 : Math.min(height * 0.28, 176);   // logo raddoppiato (su telefono basso 56 per far stare le card)
   const [, forceRefresh] = React.useState(0);
   const [connected, setConnected] = React.useState(true);
   const [hasTournaments, setHasTournaments] = React.useState(false);
@@ -399,7 +399,7 @@ export default function HomeScreen({ onOffline, onOnline, onOfficialMatch, onHis
 
       <Image
         source={require('../../assets/arbilliards-logo.png')}
-        style={{ height: logoHeight, width: logoHeight * 3.5 }}
+        style={{ height: logoHeight, width: logoHeight * 2.33 }}
         resizeMode="contain"
       />
       <Text style={styles.sub2}>SCEGLI LA MODALITÀ</Text>
