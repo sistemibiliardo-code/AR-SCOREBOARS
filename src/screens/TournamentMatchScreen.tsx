@@ -16,6 +16,16 @@ import { designerScore } from '../services/designerParams';
 import { isCompactTabletScreen } from '../services/deviceProfile';
 
 type Mode = 'score' | 'match' | 'tiro';
+type GameType = 'ITALIANA' | 'GORIZIANA' | 'TUTTI DOPPI';
+
+// Formula partita del torneo: per ogni gara specialità e punti (senza formula: italiana)
+function formulaGame(tournament: any, index: number): { type: GameType; points: number } {
+  let list: any[] = [];
+  try { list = JSON.parse(tournament?.match_formula || '[]'); } catch {}
+  const g = Array.isArray(list) ? list[Math.min(index, list.length - 1)] : undefined;
+  const type: GameType = g?.game === 'goriziana' ? 'GORIZIANA' : g?.game === 'tutti_doppi' ? 'TUTTI DOPPI' : 'ITALIANA';
+  return { type, points: Number(g?.points) || 0 };
+}
 interface TiroRecord { player: 1 | 2; value: number; }
 
 const CAT_ABBR: Record<string, string> = { 'Nazionale PRO': 'NP', 'Nazionale': 'N', 'Master': 'M', '1ª Categoria': '1', '2ª Categoria': '2', '3ª Categoria': '3' };
@@ -105,7 +115,9 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
   const player2TpId = match.player2_id;
 
   const roundLabel = tournament?.round_label || '';
-  const matchLabel = match.match_number ? `P${match.match_number}` : '';
+  // Stesso numero della webapp e dei fogli stampati
+  const matchNumber = match.global_match_number ?? match.progressive_number ?? match.match_number;
+  const matchLabel = matchNumber ? `P${matchNumber}` : '';
 
   // Sessione live per overlay OBS
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -114,7 +126,7 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
   useEffect(() => { sessionIdRef.current = sessionId; }, [sessionId]);
 
   // Tipo di gara (determina l'handicap: i punti per categoria sono diversi per italiana e goriziana)
-  const [gameType, setGameType] = useState<'ITALIANA' | 'GORIZIANA'>('ITALIANA');
+  const [gameType, setGameType] = useState<GameType>(() => formulaGame(tournament, 0).type);
 
   // Handicap di categoria: il giocatore di categoria più alta parte da punteggio NEGATIVO.
   // Handicap = differenza di categorie × punti/categoria impostati dal circolo (italiana / goriziana).
@@ -130,7 +142,8 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
     const d = t.match(/[123]/);
     return d ? CAT_ORDER.indexOf(d[0]) : -1;
   };
-  const handicapFor = (type: 'ITALIANA' | 'GORIZIANA'): [number, number] => {
+  const handicapFor = (type: GameType): [number, number] => {
+    if (tournament?.handicap_enabled === false || type === 'TUTTI DOPPI') return [0, 0];
     const cfg = tournament?.handicap_config ?? match?.handicap_config;
     const perCat = Number(type === 'GORIZIANA' ? (cfg?.goriziana ?? cfg?.GORIZIANA) : (cfg?.italiana ?? cfg?.ITALIANA));
     const i1 = catIndex(match.player1?.category), i2 = catIndex(match.player2?.category);
@@ -147,7 +160,13 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
   const [hc1, hc2] = handicapFor(gameType);
   const [score1, setScore1] = useState(designerScore(1, hc1));
   const [score2, setScore2] = useState(designerScore(2, hc2));
-  function changeGameType(t: 'ITALIANA' | 'GORIZIANA') {
+  // Imposta specialità e punteggio di partenza della gara numero `index` (da 0)
+  function prepareGame(index: number) {
+    const { type } = formulaGame(tournament, index);
+    const [n1, n2] = handicapFor(type);
+    setGameType(type); setScore1(n1); setScore2(n2);
+  }
+  function changeGameType(t: GameType) {
     if (t === gameType) return;
     const [n1, n2] = handicapFor(t);
     const apply = () => { setGameType(t); setScore1(n1); setScore2(n2); setLastTiro1(0); setLastTiro2(0); setTiroHistory([]); setInput(''); setNegative(false); setMode('score'); };
@@ -192,6 +211,7 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
           const data = await r.json();
           const games = data.games ?? data ?? [];
           setSavedGames(games);
+          if (games.length > 0) prepareGame(games.length);
           // Aggiorna contatori match in base alle gare già salvate
           const w1 = games.filter((g: any) => g.winner === 1 || g.winner === '1').length;
           const w2 = games.filter((g: any) => g.winner === 2 || g.winner === '2').length;
@@ -304,8 +324,12 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
     }
     setInput(''); setNegative(false); setMode('score'); setShowResetModal(false);
   }
-  async function saveGame(isFinal: boolean) {
-    if (score1 === score2 && score1 > 0) { setShowTieModal(true); return; }
+  // La gara è giocata solo se i punti sono diversi da quelli di partenza (handicap)
+  const currentPlayed = score1 !== hc1 || score2 !== hc2;
+
+  async function saveGame(isFinal: boolean): Promise<boolean> {
+    if (!isFinal && !currentPlayed) return false;
+    if (currentPlayed && score1 === score2) { setShowTieModal(true); return false; }
     setSavingGame(true);
     try {
       const token = getConfigValue('auth_token') || getConfigValue('tablet_service_token') || '';
@@ -317,25 +341,33 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
       const r = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ player1_score: score1, player2_score: score2, game_type: gameType }),
+        body: JSON.stringify(currentPlayed
+          ? { player1_score: score1, player2_score: score2, game_type: gameType }
+          : { game_type: gameType }),
       });
       if (r.ok) {
         const data = await r.json();
-        const game = data.game ?? data;
-        const winner = score1 > score2 ? 1 : 2;
-        setSavedGames(prev => [...prev, { ...game, player1_score: score1, player2_score: score2, game_type: gameType, winner }]);
-        if (winner === 1) setMatch1(p => p + 1); else setMatch2(p => p + 1);
-        setScore1(hc1); setScore2(hc2); setLastTiro1(0); setLastTiro2(0);
+        if (currentPlayed) {
+          const game = data.game ?? data;
+          const winner = score1 > score2 ? 1 : 2;
+          setSavedGames(prev => [...prev, { ...game, player1_score: score1, player2_score: score2, game_type: gameType, winner }]);
+          if (winner === 1) setMatch1(p => p + 1); else setMatch2(p => p + 1);
+        }
+        if (currentPlayed) prepareGame(savedGames.length + 1);
+        setLastTiro1(0); setLastTiro2(0);
         setTiroHistory([]); setInput(''); setNegative(false); setMode('score');
         playClick('heavy');
         if (isFinal) onBack();
-      } else {
-        Alert.alert('Errore', 'Impossibile salvare la gara. Riprova.');
+        setSavingGame(false);
+        return true;
       }
+      const err = await r.json().catch(() => null);
+      Alert.alert('Errore', err?.error ?? 'Impossibile salvare la gara. Riprova.');
     } catch {
       Alert.alert('Errore', 'Errore di connessione.');
     }
     setSavingGame(false);
+    return false;
   }
 
   function pressFinish() { setShowFinishModal(true); }
@@ -361,21 +393,37 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
     onBack();
   }
 
-  // Determina vincitore dai match vinti
-  async function confirmFinish() {
-    if (match1 === match2) {
-      Alert.alert('Pareggio', 'Non è possibile registrare un pareggio. Seleziona il vincitore manualmente.', [
-        { text: 'Player 1', onPress: () => doConfirmFinish(player1TpId) },
-        { text: 'Player 2', onPress: () => doConfirmFinish(player2TpId) },
-        { text: 'Annulla', style: 'cancel' },
-      ]);
-      return;
-    }
-    const winnerId = match1 > match2 ? player1TpId : player2TpId;
-    doConfirmFinish(winnerId);
+  // Gare vinte: quelle salvate più quella in corso, se giocata
+  function finalCount(): [number, number] {
+    const won = (n: number) => savedGames.filter((g: any) => Number(g.winner) === n).length;
+    let w1 = won(1);
+    let w2 = won(2);
+    if (currentPlayed && score1 > score2) w1++;
+    if (currentPlayed && score2 > score1) w2++;
+    // Nessuna gara registrata: vale il contatore dei match impostato a mano
+    return savedGames.length === 0 && !currentPlayed ? [match1, match2] : [w1, w2];
   }
 
-  async function doConfirmFinish(winnerId: string) {
+  // Chiusura incontro: con gare in parità il vincitore si sceglie a mano
+  async function confirmFinish() {
+    if (currentPlayed && score1 === score2) { setShowTieModal(true); return; }
+    const [w1, w2] = finalCount();
+    const noGames = savedGames.length === 0 && !currentPlayed;
+    if (w1 !== w2 && !noGames) { saveGame(true); return; }
+
+    const close = async (winnerId: string) => {
+      if (currentPlayed && !(await saveGame(false))) return;
+      doConfirmFinish(winnerId, w1, w2);
+    };
+    if (w1 !== w2) { close(w1 > w2 ? player1TpId : player2TpId); return; }
+    Alert.alert('Parità', 'Le gare sono in parità. Chi ha vinto l\'incontro?', [
+      { text: player1Name, onPress: () => close(player1TpId) },
+      { text: player2Name, onPress: () => close(player2TpId) },
+      { text: 'Annulla', style: 'cancel' },
+    ]);
+  }
+
+  async function doConfirmFinish(winnerId: string, won1: number, won2: number) {
     setSubmitting(true);
     setShowFinishModal(false);
 
@@ -384,7 +432,7 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
     if (sessionIdRef.current) patchScoreboardSession(sessionIdRef.current, { status: 'finished', player1_score: score1, player2_score: score2 });
     disconnectLive();
 
-    const res = await patchTournamentMatch(match.id, score1, score2, winnerId);
+    const res = await patchTournamentMatch(match.id, won1, won2, winnerId);
 
     setSubmitting(false);
 
@@ -393,7 +441,7 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
       setResultModal({
         ok: true,
         title: 'PARTITA COMPLETATA',
-        msg: `🏆 ${winnerName} avanza al turno successivo!\n\nRisultato: ${player1Name} ${score1} — ${score2} ${player2Name}`,
+        msg: `🏆 ${winnerName} avanza al turno successivo!\n\nGare: ${player1Name} ${won1} — ${won2} ${player2Name}`,
       });
     } else {
       setResultModal({
@@ -491,7 +539,7 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
 
             {/* Punteggio match finale (include la gara corrente) */}
             {(() => {
-              const w = score1 > score2 ? 1 : score2 > score1 ? 2 : 0;
+              const w = !currentPlayed ? 0 : score1 > score2 ? 1 : score2 > score1 ? 2 : 0;
               const m1final = match1 + (w === 1 ? 1 : 0);
               const m2final = match2 + (w === 2 ? 1 : 0);
               return (
@@ -546,7 +594,7 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
 
             <Text style={s.finishModalSub}>
               {(() => {
-                const w = score1 > score2 ? 1 : score2 > score1 ? 2 : 0;
+                const w = !currentPlayed ? 0 : score1 > score2 ? 1 : score2 > score1 ? 2 : 0;
                 const m1 = match1 + (w === 1 ? 1 : 0);
                 const m2 = match2 + (w === 2 ? 1 : 0);
                 return m1 === m2
@@ -559,7 +607,7 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
               <Pressable style={s.finishModalCancel} onPress={() => setShowFinishModal(false)} disabled={submitting || savingGame}>
                 <Text style={s.finishModalCancelTxt}>ANNULLA</Text>
               </Pressable>
-              <Pressable style={s.finishModalConfirm} onPress={() => { setShowFinishModal(false); saveGame(true); }} disabled={submitting || savingGame}>
+              <Pressable style={s.finishModalConfirm} onPress={() => { setShowFinishModal(false); confirmFinish(); }} disabled={submitting || savingGame}>
                 {(submitting || savingGame) ? <ActivityIndicator color="#000" /> : <Text style={s.finishModalConfirmTxt}>CONFERMA</Text>}
               </Pressable>
             </View>
@@ -715,12 +763,20 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
             </View>
 
             {/* TIPO DI GIOCO toggle */}
+            {formulaGame(tournament, savedGames.length).points > 0 && (
+              <Text style={{ textAlign: 'center', color: '#D9A404', fontWeight: '900', marginBottom: 4 }}>
+                GARA {savedGames.length + 1} · {formulaGame(tournament, savedGames.length).points} PUNTI
+              </Text>
+            )}
             <View style={s.gameTypeRow}>
               <Pressable style={[s.gameTypeBtn, gameType === 'ITALIANA' && s.gameTypeBtnActive]} onPress={() => changeGameType('ITALIANA')}>
                 <Text style={[s.gameTypeTxt, gameType === 'ITALIANA' && s.gameTypeTxtActive]}>ITALIANA</Text>
               </Pressable>
               <Pressable style={[s.gameTypeBtn, gameType === 'GORIZIANA' && s.gameTypeBtnActive]} onPress={() => changeGameType('GORIZIANA')}>
                 <Text style={[s.gameTypeTxt, gameType === 'GORIZIANA' && s.gameTypeTxtActive]}>GORIZIANA</Text>
+              </Pressable>
+              <Pressable style={[s.gameTypeBtn, gameType === 'TUTTI DOPPI' && s.gameTypeBtnActive]} onPress={() => changeGameType('TUTTI DOPPI')}>
+                <Text style={[s.gameTypeTxt, gameType === 'TUTTI DOPPI' && s.gameTypeTxtActive]}>TUTTI DOPPI</Text>
               </Pressable>
             </View>
 

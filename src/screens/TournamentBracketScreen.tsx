@@ -33,6 +33,18 @@ function getRoundLabel(idx: number, total: number) {
   return idx === 0 ? 'PRELIMINARI' : `TURNO ${idx + 1}`;
 }
 
+// Tornei a batterie: preliminari, poi le batterie in ordine, poi la fase finale
+function batteryGroup(m: any): { order: number; title: string } {
+  if (m.phase === 'prelim') return { order: (m.section ?? 0), title: 'PRELIMINARI' + (m.section ? ` · GRUPPO ${m.section}` : '') };
+  if (m.phase === 'final') return { order: 2000 + (m.section ?? 0), title: 'FASE FINALE' + (m.section ? ` · GRUPPO ${m.section}` : '') };
+  return { order: 1000 + (m.battery_number ?? 0), title: `BATTERIA ${m.battery_number}` };
+}
+
+function batteryMatchLabel(m: any): string {
+  const { title } = batteryGroup(m);
+  return m.phase === 'battery' && m.battery_match ? `${title} · PARTITA ${m.battery_match}` : title;
+}
+
 function playerDisplay(player: any): { name: string; cat: string } {
   if (!player) return { name: '', cat: '' };
   const name = player.users?.nickname || player.users?.username || player.name || 'Giocatore';
@@ -221,7 +233,7 @@ export default function TournamentBracketScreen({ tournament, onBack, onSelectMa
         processedMatches
           .filter((m: any) => (m.round ?? 0) === r)
           .sort((a: any, b: any) => (a.match_number ?? 0) - (b.match_number ?? 0))
-          .forEach((m: any) => { m.progressive_number = count++; });
+          .forEach((m: any) => { m.progressive_number = m.global_match_number ?? count; count++; });
       });
       setMatches(processedMatches);
     } else {
@@ -234,9 +246,12 @@ export default function TournamentBracketScreen({ tournament, onBack, onSelectMa
   useEffect(() => { load(); }, [load]);
   function handleRefresh() { setRefreshing(true); load(); }
 
+  const isBattery = matches.some((m: any) => !!m.phase);
+
+  // Gruppi dell'elenco: per turno, oppure per batteria / fase
   const rounds = matches.reduce((acc: Record<number, any[]>, m: any) => {
     if (m.status === 'completed') return acc;
-    const r = m.round ?? 0;
+    const r = isBattery ? batteryGroup(m).order : (m.round ?? 0);
     if (!acc[r]) acc[r] = [];
     acc[r].push(m);
     return acc;
@@ -257,7 +272,7 @@ export default function TournamentBracketScreen({ tournament, onBack, onSelectMa
   }
 
   function handleSelectMatch(match: any, roundIdx: number) {
-    const roundLabel = getRoundLabel(roundIdx, totalRoundsCount);
+    const roundLabel = isBattery ? batteryMatchLabel(match) : getRoundLabel(roundIdx, totalRoundsCount);
     onSelectMatch(match, { ...tournament, round_label: roundLabel });
   }
 
@@ -286,9 +301,13 @@ export default function TournamentBracketScreen({ tournament, onBack, onSelectMa
               <Text style={styles.title} numberOfLines={1}>{tournament.name}</Text>
               <Text style={styles.subtitle}>TABELLONE</Text>
             </View>
-            <Pressable style={styles.bracketBtn} onPress={() => setShowBracketWeb(true)}>
-              <Text style={styles.bracketBtnTxt}>TABELLONE GARA</Text>
-            </Pressable>
+            {isBattery ? (
+              <View style={{ width: 110 }} />
+            ) : (
+              <Pressable style={styles.bracketBtn} onPress={() => setShowBracketWeb(true)}>
+                <Text style={styles.bracketBtnTxt}>TABELLONE GARA</Text>
+              </Pressable>
+            )}
           </View>
 
           {loading ? (
@@ -308,9 +327,9 @@ export default function TournamentBracketScreen({ tournament, onBack, onSelectMa
                 return (
                   <View style={styles.roundBlock}>
                     <Text style={styles.roundTitle}>
-                      {getRoundLabel(roundIndex, totalRoundsCount)}
+                      {isBattery ? batteryGroup(rounds[roundNum][0]).title : getRoundLabel(roundIndex, totalRoundsCount)}
                     </Text>
-                    {rounds[roundNum].sort((a: any, b: any) => (a.match_number ?? 0) - (b.match_number ?? 0)).map((match: any) => {
+                    {rounds[roundNum].sort((a: any, b: any) => (a.progressive_number ?? 0) - (b.progressive_number ?? 0)).map((match: any) => {
                       const p1 = playerDisplay(match.player1);
                       const p2 = playerDisplay(match.player2);
                       const playable = canPlay(match);
