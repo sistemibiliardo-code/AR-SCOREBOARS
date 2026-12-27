@@ -14,22 +14,34 @@ import { getConfigValue } from '../services/deviceService';
 import AdBanner from '../components/AdBanner';
 import { designerScore } from '../services/designerParams';
 import { isCompactTabletScreen } from '../services/deviceProfile';
+import { categoryLabel, handicapPoints, normCategory } from '../services/handicap';
 
 type Mode = 'score' | 'match' | 'tiro';
 type GameType = 'ITALIANA' | 'GORIZIANA' | 'TUTTI DOPPI';
 
-// Formula partita del torneo: per ogni gara specialità e punti (senza formula: italiana)
+// Formula partita del torneo: gare da giocare (specialità e punti) più l'eventuale bella
+function parseFormula(tournament: any): any[] {
+  try { const list = JSON.parse(tournament?.match_formula || '[]'); return Array.isArray(list) ? list : []; } catch { return []; }
+}
+const hasBella = (tournament: any) => parseFormula(tournament).some(g => g?.when === 'tie');
+const typeOf = (game: string): GameType => game === 'goriziana' ? 'GORIZIANA' : game === 'tutti_doppi' ? 'TUTTI DOPPI' : 'ITALIANA';
+const mainGames = (tournament: any): { type: GameType; points: number }[] =>
+  parseFormula(tournament).filter(g => g?.when !== 'tie').map(g => ({ type: typeOf(g?.game), points: Number(g?.points) || 0 }));
+
+// Gara numero `index` (da 0); oltre le gare previste si propone l'ultima
 function formulaGame(tournament: any, index: number): { type: GameType; points: number } {
-  let list: any[] = [];
-  try { list = JSON.parse(tournament?.match_formula || '[]'); } catch {}
-  const g = Array.isArray(list) ? list[Math.min(index, list.length - 1)] : undefined;
-  const type: GameType = g?.game === 'goriziana' ? 'GORIZIANA' : g?.game === 'tutti_doppi' ? 'TUTTI DOPPI' : 'ITALIANA';
-  return { type, points: Number(g?.points) || 0 };
+  const list = mainGames(tournament);
+  const g = list[Math.min(index, list.length - 1)];
+  const fallback = Number(tournament?.default_target_points ?? tournament?.target_points) || 100;
+  return { type: g?.type ?? 'ITALIANA', points: g?.points || fallback };
+}
+// Punti previsti per una specialità (se non è nella formula, quelli della gara in corso)
+function pointsFor(tournament: any, type: GameType, index: number): number {
+  const current = formulaGame(tournament, index);
+  if (current.type === type) return current.points;
+  return mainGames(tournament).find(g => g.type === type)?.points || current.points;
 }
 interface TiroRecord { player: 1 | 2; value: number; }
-
-const CAT_ABBR: Record<string, string> = { 'Nazionale PRO': 'NP', 'Nazionale': 'N', 'Master': 'M', '1ª Categoria': '1', '2ª Categoria': '2', '3ª Categoria': '3' };
-const catAbbr = (cat: string) => CAT_ABBR[cat] || cat;
 
 interface Props {
   match: any;       // tournament_match con player1, player2 già popolati
@@ -108,8 +120,9 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
 
   const player1Name = resolvePlayerName(match.player1).toUpperCase();
   const player2Name = resolvePlayerName(match.player2).toUpperCase();
-  const player1Cat = match.player1?.category || '';
-  const player2Cat = match.player2?.category || '';
+  const catName = (c: any) => normCategory(c) ? categoryLabel(c) : (c || '');
+  const player1Cat = catName(match.player1?.category);
+  const player2Cat = catName(match.player2?.category);
   // Gli ID sono quelli di tournament_players (non di users) — servono per winner_id
   const player1TpId = match.player1_id;
   const player2TpId = match.player2_id;
@@ -125,53 +138,52 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
   const sessionCreateRetry = useRef<ReturnType<typeof setInterval> | null>(null);
   useEffect(() => { sessionIdRef.current = sessionId; }, [sessionId]);
 
-  // Tipo di gara (determina l'handicap: i punti per categoria sono diversi per italiana e goriziana)
+  // Gara in corso: specialità e punti da raggiungere (determinano l'handicap)
   const [gameType, setGameType] = useState<GameType>(() => formulaGame(tournament, 0).type);
+  const [gamePoints, setGamePoints] = useState(() => formulaGame(tournament, 0).points);
 
-  // Handicap di categoria: il giocatore di categoria più alta parte da punteggio NEGATIVO.
-  // Handicap = differenza di categorie × punti/categoria impostati dal circolo (italiana / goriziana).
-  // Config circolo attesa su tournament.handicap_config (o match.handicap_config): { italiana: 6, goriziana: 32 }.
-  const CAT_ORDER = ['NP', 'N', 'M', '1', '2', '3'];
-  const catIndex = (c: any): number => {
-    const t = String(c ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!t) return -1;
-    if (CAT_ORDER.includes(t)) return CAT_ORDER.indexOf(t);
-    if (t.includes('PRO')) return 0;
-    if (t.startsWith('NAZ')) return 1;
-    if (t.startsWith('MAS')) return 2;
-    const d = t.match(/[123]/);
-    return d ? CAT_ORDER.indexOf(d[0]) : -1;
+  // Handicap: il più forte parte sotto zero di una percentuale dei punti della gara, uguale per tutte le specialità
+  const handicapFor = (points: number): [number, number] => {
+    if (tournament?.handicap_enabled === false) return [0, 0];
+    const { p1, p2 } = handicapPoints(match.player1?.category, match.player2?.category, points);
+    return [p1, p2];
   };
-  const handicapFor = (type: GameType): [number, number] => {
-    if (tournament?.handicap_enabled === false || type === 'TUTTI DOPPI') return [0, 0];
-    const cfg = tournament?.handicap_config ?? match?.handicap_config;
-    const perCat = Number(type === 'GORIZIANA' ? (cfg?.goriziana ?? cfg?.GORIZIANA) : (cfg?.italiana ?? cfg?.ITALIANA));
-    const i1 = catIndex(match.player1?.category), i2 = catIndex(match.player2?.category);
-    if (cfg && Number.isFinite(perCat) && i1 >= 0 && i2 >= 0) {
-      const pts = Math.abs(i1 - i2) * perCat;
-      if (i1 < i2) return [-pts, 0];
-      if (i2 < i1) return [0, -pts];
-      return [0, 0];
-    }
-    // Fallback: valori già calcolati dal backend sul match
-    const neg = (v: any) => { const n = Number(v); return Number.isFinite(n) && n !== 0 ? -Math.abs(Math.round(n)) : 0; };
-    return [neg(match.player1_handicap), neg(match.player2_handicap)];
-  };
-  const [hc1, hc2] = handicapFor(gameType);
+  const [hc1, hc2] = handicapFor(gamePoints);
   const [score1, setScore1] = useState(designerScore(1, hc1));
   const [score2, setScore2] = useState(designerScore(2, hc2));
-  // Imposta specialità e punteggio di partenza della gara numero `index` (da 0)
-  function prepareGame(index: number) {
-    const { type } = formulaGame(tournament, index);
-    const [n1, n2] = handicapFor(type);
-    setGameType(type); setScore1(n1); setScore2(n2);
+
+  // Bella: specialità e punti li scelgono i giocatori al tavolo
+  const [showBella, setShowBella] = useState(false);
+  const [bellaType, setBellaType] = useState<GameType>('ITALIANA');
+  const [bellaPoints, setBellaPoints] = useState('');
+
+  function applyGame(type: GameType, points: number) {
+    const [n1, n2] = handicapFor(points);
+    setGameType(type); setGamePoints(points); setScore1(n1); setScore2(n2);
+  }
+  // Prepara la gara numero `index` (da 0); con le gare in parità si apre la scelta della bella
+  function prepareGame(index: number, tied = false) {
+    const { type, points } = formulaGame(tournament, index);
+    applyGame(type, points);
+    if (tied && hasBella(tournament) && index >= mainGames(tournament).length) openBella(index);
+  }
+  function openBella(index = savedGames.length) {
+    const { type, points } = formulaGame(tournament, index);
+    setBellaType(type); setBellaPoints(String(points)); setShowBella(true);
+  }
+  function confirmBella() {
+    const points = parseInt(bellaPoints) || pointsFor(tournament, bellaType, savedGames.length);
+    applyGame(bellaType, points);
+    setLastTiro1(0); setLastTiro2(0); setTiroHistory([]); setInput(''); setNegative(false); setMode('score');
+    setShowBella(false);
   }
   function changeGameType(t: GameType) {
     if (t === gameType) return;
-    const [n1, n2] = handicapFor(t);
-    const apply = () => { setGameType(t); setScore1(n1); setScore2(n2); setLastTiro1(0); setLastTiro2(0); setTiroHistory([]); setInput(''); setNegative(false); setMode('score'); };
+    const points = pointsFor(tournament, t, savedGames.length);
+    const [n1, n2] = handicapFor(points);
+    const apply = () => { applyGame(t, points); setLastTiro1(0); setLastTiro2(0); setTiroHistory([]); setInput(''); setNegative(false); setMode('score'); };
     if (score1 === hc1 && score2 === hc2) { apply(); return; }
-    Alert.alert('Cambio tipo gara', `L'handicap cambia (${n1 || n2 ? `${n1 || n2}` : '0'}). Azzerare il punteggio della gara in corso?`, [
+    Alert.alert('Cambio tipo gara', `Handicap: ${n1 || n2 || 0}. Azzerare il punteggio della gara in corso?`, [
       { text: 'Annulla', style: 'cancel' },
       { text: 'Cambia e azzera', style: 'destructive', onPress: apply },
     ]);
@@ -211,10 +223,10 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
           const data = await r.json();
           const games = data.games ?? data ?? [];
           setSavedGames(games);
-          if (games.length > 0) prepareGame(games.length);
           // Aggiorna contatori match in base alle gare già salvate
           const w1 = games.filter((g: any) => g.winner === 1 || g.winner === '1').length;
           const w2 = games.filter((g: any) => g.winner === 2 || g.winner === '2').length;
+          if (games.length > 0) prepareGame(games.length, w1 === w2);
           setMatch1(w1);
           setMatch2(w2);
         }
@@ -353,7 +365,10 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
           setSavedGames(prev => [...prev, { ...game, player1_score: score1, player2_score: score2, game_type: gameType, winner }]);
           if (winner === 1) setMatch1(p => p + 1); else setMatch2(p => p + 1);
         }
-        if (currentPlayed) prepareGame(savedGames.length + 1);
+        if (currentPlayed && !isFinal) {
+          const [w1, w2] = finalCount();
+          prepareGame(savedGames.length + 1, w1 === w2);
+        }
         setLastTiro1(0); setLastTiro2(0);
         setTiroHistory([]); setInput(''); setNegative(false); setMode('score');
         playClick('heavy');
@@ -416,10 +431,21 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
       doConfirmFinish(winnerId, w1, w2);
     };
     if (w1 !== w2) { close(w1 > w2 ? player1TpId : player2TpId); return; }
-    Alert.alert('Parità', 'Le gare sono in parità. Chi ha vinto l\'incontro?', [
+    const chooseWinner = () => Alert.alert('Parità', 'Le gare sono in parità. Chi ha vinto l\'incontro?', [
       { text: player1Name, onPress: () => close(player1TpId) },
       { text: player2Name, onPress: () => close(player2TpId) },
       { text: 'Annulla', style: 'cancel' },
+    ]);
+    if (!hasBella(tournament) || noGames) { chooseWinner(); return; }
+    const playBella = async () => {
+      setShowFinishModal(false);
+      if (currentPlayed) await saveGame(false);
+      else openBella();
+    };
+    Alert.alert('Parità', 'Le gare sono in parità: si gioca la bella.', [
+      { text: 'Annulla', style: 'cancel' },
+      { text: 'Scegli il vincitore', onPress: chooseWinner },
+      { text: 'Gioca la bella', onPress: playBella },
     ]);
   }
 
@@ -502,6 +528,31 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
             <Text style={s.resetModalMsg}>Non è possibile salvare una gara in pareggio. Modifica il punteggio di uno dei due giocatori.</Text>
             <Pressable style={[s.resetModalScore, { backgroundColor: '#1a1200' }]} onPress={() => setShowTieModal(false)}>
               <Text style={[s.resetModalScoreTxt, { color: '#f5a623' }]}>OK, MODIFICO</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={showBella} transparent animationType="fade" onRequestClose={() => setShowBella(false)}>
+        <View style={s.resetModalBg}>
+          <View style={[s.resetModalBox, { borderColor: '#f5a623' }]}>
+            <Text style={s.resetModalTitle}>BELLA</Text>
+            <Text style={s.resetModalMsg}>Che gioco e a quanti punti?</Text>
+            <View style={{ flexDirection: 'row', gap: 8, width: '100%' }}>
+              {(['ITALIANA', 'GORIZIANA', 'TUTTI DOPPI'] as GameType[]).map(t => (
+                <Pressable key={t} style={{ flex: 1, paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: '#f5a623', alignItems: 'center', backgroundColor: bellaType === t ? '#f5a623' : 'transparent' }}
+                  onPress={() => { setBellaType(t); setBellaPoints(String(pointsFor(tournament, t, savedGames.length))); }}>
+                  <Text style={{ color: bellaType === t ? '#1a1200' : 'white', fontSize: 12, fontWeight: '900', textAlign: 'center' }}>{t}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <TextInput
+              value={bellaPoints} onChangeText={v => setBellaPoints(v.replace(/[^0-9]/g, ''))}
+              keyboardType="number-pad" maxLength={4} selectTextOnFocus
+              style={{ width: '100%', borderWidth: 1, borderColor: '#f5a623', borderRadius: 10, color: 'white', fontSize: 24, fontWeight: '900', textAlign: 'center', paddingVertical: 8, marginVertical: 12 }}
+            />
+            <Pressable style={[s.resetModalScore, { backgroundColor: '#1a1200' }]} onPress={confirmBella}>
+              <Text style={[s.resetModalScoreTxt, { color: '#f5a623' }]}>INIZIA LA BELLA</Text>
             </Pressable>
           </View>
         </View>
@@ -763,11 +814,9 @@ export default function TournamentMatchScreen({ match, tournament, onBack }: Pro
             </View>
 
             {/* TIPO DI GIOCO toggle */}
-            {formulaGame(tournament, savedGames.length).points > 0 && (
-              <Text style={{ textAlign: 'center', color: '#D9A404', fontWeight: '900', marginBottom: 4 }}>
-                GARA {savedGames.length + 1} · {formulaGame(tournament, savedGames.length).points} PUNTI
-              </Text>
-            )}
+            <Text style={s.gameTypeTxt}>
+              {hasBella(tournament) && savedGames.length >= mainGames(tournament).length ? 'BELLA' : `GARA ${savedGames.length + 1}`} · {gamePoints} PUNTI
+            </Text>
             <View style={s.gameTypeRow}>
               <Pressable style={[s.gameTypeBtn, gameType === 'ITALIANA' && s.gameTypeBtnActive]} onPress={() => changeGameType('ITALIANA')}>
                 <Text style={[s.gameTypeTxt, gameType === 'ITALIANA' && s.gameTypeTxtActive]}>ITALIANA</Text>

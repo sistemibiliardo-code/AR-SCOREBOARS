@@ -227,8 +227,7 @@ export default function TournamentBracketScreen({ tournament, onBack, onSelectMa
       const rawMatches = (res.data as any).matches ?? res.data ?? [];
       const rNums = Array.from(new Set(rawMatches.map((m: any) => m.round ?? 0))).sort((a: any, b: any) => a - b);
       let count = 1;
-      const handicapCfg = (res.data as any).handicap_config; // punti/categoria del circolo (italiana, goriziana)
-      const processedMatches = rawMatches.map((m: any) => ({ ...m, ...(handicapCfg ? { handicap_config: handicapCfg } : {}) }));
+      const processedMatches = rawMatches.map((m: any) => ({ ...m }));
       rNums.forEach((r) => {
         processedMatches
           .filter((m: any) => (m.round ?? 0) === r)
